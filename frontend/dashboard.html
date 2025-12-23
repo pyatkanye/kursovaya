@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система мониторинга безопасности - Дашборд</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .user-details {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .user-role {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .logout-btn {
+            background-color: #e53935;
+            color: white;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .logout-btn:hover {
+            background-color: #c62828;
+        }
+
+        .container {
+            display: flex;
+            min-height: calc(100vh - 80px);
+        }
+
+        .sidebar {
+            width: 280px;
+            background-color: white;
+            padding: 1.5rem;
+            border-right: 1px solid #e0e0e0;
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1a237e;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e8eaf6;
+        }
+
+        .nav-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            background-color: #f5f7fa;
+            border: 1px solid #e0e0e0;
+            padding: 0.8rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        .nav-item:hover {
+            background-color: #e8eaf6;
+            border-color: #9fa8da;
+        }
+
+        .nav-item.active {
+            background-color: #1a237e;
+            color: white;
+            border-color: #1a237e;
+        }
+
+        .admin-btn {
+            background-color: #ffebee;
+            border-color: #ef5350;
+            color: #c62828;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .admin-btn:hover {
+            background-color: #ffcdd2;
+            border-color: #e53935;
+        }
+
+        .admin-btn.enable {
+            background-color: #e8f5e9;
+            border-color: #4caf50;
+            color: #2e7d32;
+        }
+
+        .admin-btn.enable:hover {
+            background-color: #c8e6c9;
+            border-color: #388e3c;
+        }
+
+        .auto-refresh {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            padding: 0.8rem;
+            background-color: #f5f7fa;
+            border-radius: 6px;
+        }
+
+        .empty-state {
+            padding: 2rem;
+            text-align: center;
+            color: #757575;
+            font-style: italic;
+            background-color: #f9f9f9;
+            border-radius: 6px;
+            border: 1px dashed #e0e0e0;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .dashboard-header {
+            margin-bottom: 2rem;
+        }
+
+        .breadcrumb {
+            font-size: 1.1rem;
+            color: #5c6bc0;
+            font-weight: 500;
+            background-color: #e8eaf6;
+            padding: 0.8rem 1.2rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: white;
+            padding: 1.2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            border-left: 4px solid #5c6bc0;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #757575;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1a237e;
+        }
+
+        .stat-value.normal { color: #4caf50; }
+        .stat-value.warning { color: #ff9800; }
+        .stat-value.critical { color: #f44336; }
+
+        .section {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #1a237e;
+            margin-bottom: 1.2rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f5f7fa;
+        }
+
+        .sensors-grid, .devices-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.2rem;
+            margin-top: 1rem;
+        }
+
+        .sensor-card, .device-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e0e0e0;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .sensor-card:hover, .device-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .sensor-card.normal { border-left: 4px solid #4caf50; }
+        .sensor-card.warning { border-left: 4px solid #ff9800; }
+        .sensor-card.critical { border-left: 4px solid #f44336; }
+        .sensor-card.off { border-left: 4px solid #9e9e9e; }
+
+        .sensor-header, .device-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .sensor-name, .device-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #1a237e;
+        }
+
+        .sensor-type {
+            font-size: 0.85rem;
+            color: #757575;
+            background-color: #f5f7fa;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .sensor-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            text-align: center;
+            margin: 1rem 0;
+            padding: 0.5rem;
+            border-radius: 6px;
+            background-color: #f9f9f9;
+        }
+
+        .sensor-value.normal { color: #4caf50; }
+        .sensor-value.warning { color: #ff9800; }
+        .sensor-value.critical { color: #f44336; }
+        .sensor-value.off { color: #9e9e9e; }
+
+        .sensor-status {
+            text-align: center;
+            padding: 0.4rem;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .status-normal { background-color: #e8f5e9; color: #2e7d32; }
+        .status-warning { background-color: #fff3e0; color: #ef6c00; }
+        .status-critical { background-color: #ffebee; color: #c62828; }
+        .status-off { background-color: #f5f5f5; color: #616161; }
+
+        .sensor-details {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+            padding: 0.3rem 0;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 0.8rem;
+        }
+
+        .btn-success {
+            background-color: #4caf50;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #388e3c;
+        }
+
+        .btn-danger {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #d32f2f;
+        }
+
+        #admin-panel {
+            display: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #5c6bc0;
+            font-style: italic;
+        }
+
+        @media (max-width: 1200px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Шапка -->
+    <header class="header">
+        <h1>Система мониторинга безопасности</h1>
+        <div class="user-info">
+            <div class="user-details">
+                <div class="user-name" id="user-name">Загрузка...</div>
+                <div class="user-role" id="user-role"></div>
+            </div>
+            <button class="logout-btn" id="logout-btn">Выйти</button>
+        </div>
+    </header>
+
+    <!-- Основной контейнер -->
+    <div class="container">
+        <!-- Боковая панель -->
+        <aside class="sidebar">
+            <!-- Предприятия -->
+            <div class="sidebar-section">
+                <h2 class="sidebar-title">Предприятия</h2>
+                <div class="nav-list" id="organizations-list">
+                    <div class="loading">Загрузка предприятий...</div>
+                </div>
+            </div>
+
+            <!-- Здания -->
+            <div class="sidebar-section">
+                <h2 class="sidebar-title">Здания</h2>
+                <div class="nav-list" id="buildings-list">
+                    <div class="empty-state">Выберите предприятие</div>
+                </div>
+            </div>
+
+            <!-- Помещения -->
+            <div class="sidebar-section">
+                <h2 class="sidebar-title">Помещения</h2>
+                <div class="nav-list" id="rooms-list">
+                    <div class="empty-state">Выберите здание</div>
+                </div>
+            </div>
+
+            <!-- Автообновление -->
+            <div class="sidebar-section">
+                <div class="auto-refresh">
+                    <input type="checkbox" id="auto-refresh" checked>
+                    <label for="auto-refresh">Автообновление (10 сек)</label>
+                </div>
+            </div>
+
+            <!-- Панель администратора -->
+            <div id="admin-panel" class="sidebar-section">
+                <h2 class="sidebar-title">Администрирование</h2>
+                <div class="nav-list">
+                    <button class="nav-item admin-btn" onclick="window.dashboard.turnOffEverything()">
+                        🔴 ВЫКЛЮЧИТЬ ВСЁ
+                    </button>
+                    <button class="nav-item admin-btn enable" onclick="window.dashboard.turnOnEverything()">
+                        🟢 ВКЛЮЧИТЬ ВСЁ
+                    </button>
+                    <div style="margin-top: 1rem; padding: 0.8rem; background-color: #e3f2fd; border-radius: 6px; font-size: 0.9rem;">
+                        <strong>Доступно только админу:</strong>
+                        <div style="margin-top: 0.5rem;">
+                            • Управление датчиками<br>
+                            • Управление устройствами<br>
+                            • Глобальное управление
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Основной контент -->
+        <main class="main-content">
+            <!-- Хлебные крошки -->
+            <div class="breadcrumb" id="breadcrumb">
+                Выберите предприятие → здание → помещение
+            </div>
+
+            <!-- Статистика -->
+            <div class="section">
+                <h2 class="section-title">Общая статистика</h2>
+                <div class="stats-grid" id="stats-grid">
+                    <div class="loading">Загрузка статистики...</div>
+                </div>
+            </div>
+
+            <!-- Датчики в реальном времени -->
+            <div class="section">
+                <h2 class="section-title">Датчики в реальном времени</h2>
+                <div class="sensors-grid" id="sensors-grid">
+                    <div class="empty-state">Выберите помещение для просмотра датчиков</div>
+                </div>
+            </div>
+
+            <!-- Умные устройства -->
+            <div class="section">
+                <h2 class="section-title">Умные устройства</h2>
+                <div class="devices-grid" id="devices-grid">
+                    <div class="empty-state">Выберите помещение для просмотра устройств</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Класс для управления дашбордом
+        class SecurityDashboard {
+            constructor() {
+                this.currentUser = null;
+                this.currentOrg = null;
+                this.currentBuilding = null;
+                this.currentRoom = null;
+                this.autoRefreshInterval = null;
+                this.API_BASE = 'http://localhost:8000/api';
+
+                console.log('🔧 Dashboard initialized');
+                console.log('🌐 API Base:', this.API_BASE);
+
+                // Инициализация после загрузки DOM
+                setTimeout(() => this.initializeDashboard(), 100);
+            }
+
+            async initializeDashboard() {
+                console.log('🚀 Initializing dashboard...');
+
+                try {
+                    await this.checkAuth();
+                    console.log('✅ Auth check complete');
+
+                    await this.loadUserInfo();
+                    console.log('✅ User info loaded');
+
+                    await this.loadOrganizations();
+                    console.log('✅ Organizations loaded');
+
+                    await this.loadStats();
+                    console.log('✅ Stats loaded');
+
+                    this.setupAutoRefresh();
+                    console.log('✅ Auto-refresh setup complete');
+
+                    this.setupEventListeners();
+                    console.log('✅ Event listeners setup complete');
+
+                    console.log('✅ Dashboard fully initialized');
+
+                } catch (error) {
+                    console.error('❌ Initialization error:', error);
+                }
+            }
+
+            async checkAuth() {
+                console.log('🔐 Checking authentication...');
+                try {
+                    const response = await fetch(`${this.API_BASE}/me`, {
+                        credentials: 'include'
+                    });
+
+                    if (!response.ok) {
+                        console.log('❌ Not authenticated, redirecting to login');
+                        window.location.href = '/login.html';
+                        throw new Error('Not authenticated');
+                    }
+
+                    this.currentUser = await response.json();
+                    console.log('✅ Authenticated as:', this.currentUser.username);
+
+                } catch (error) {
+                    console.error('❌ Auth error:', error);
+                    window.location.href = '/login.html';
+                }
+            }
+
+            setupEventListeners() {
+                // Кнопка выхода
+                const logoutBtn = document.getElementById('logout-btn');
+                if (logoutBtn) {
+                    logoutBtn.addEventListener('click', () => this.logout());
+                }
+            }
+
+            async logout() {
+                console.log('🚪 Logging out...');
+                try {
+                    await fetch(`${this.API_BASE}/logout`, {
+                        method: 'POST',
+                        credentials: 'include'
+                    });
+                    console.log('✅ Logout successful');
+                    window.location.href = '/login.html';
+                } catch (error) {
+                    console.error('❌ Logout error:', error);
+                    window.location.href = '/login.html';
+                }
+            }
+
+            async loadUserInfo() {
+                if (!this.currentUser) return;
+
+                console.log('👤 Loading user info...');
+
+                document.getElementById('user-name').textContent = this.currentUser.full_name;
+                document.getElementById('user-role').textContent =
+                    this.currentUser.role === 'admin' ? 'Администратор' : 'Ответственный сотрудник';
+
+                // Показываем/скрываем панель администратора
+                const adminPanel = document.getElementById('admin-panel');
+                adminPanel.style.display = this.currentUser.role === 'admin' ? 'block' : 'none';
+                console.log('👑 Admin panel:', this.currentUser.role === 'admin' ? 'visible' : 'hidden');
+            }
+
+            async loadOrganizations() {
+                console.log('🏢 Loading organizations...');
+                try {
+                    const response = await fetch(`${this.API_BASE}/organizations`, {
+                        credentials: 'include'
+                    });
+
+                    console.log('📡 API response status:', response.status);
+
+                    const organizations = await response.json();
+                    console.log('📦 Organizations data:', organizations);
+
+                    this.renderOrganizations(organizations);
+
+                } catch (error) {
+                    console.error('❌ Error loading organizations:', error);
+                    this.showError('organizations-list', 'Ошибка загрузки организаций');
+                }
+            }
+
+            renderOrganizations(organizations) {
+                console.log('🎨 Rendering organizations:', organizations.length);
+                const container = document.getElementById('organizations-list');
+
+                if (!container) {
+                    console.error('❌ Container not found: organizations-list');
+                    return;
+                }
+
+                if (organizations.length === 0) {
+                    console.log('⚠️ No organizations to display');
+                    container.innerHTML = '<div class="empty-state">Нет организаций</div>';
+                    return;
+                }
+
+                container.innerHTML = '';
+
+                organizations.forEach(org => {
+                    console.log(`  📍 ${org.name} (ID: ${org.id})`);
+                    const button = document.createElement('button');
+                    button.className = 'nav-item';
+                    button.textContent = org.name;
+                    button.onclick = () => {
+                        console.log(`Organization selected: ${org.name}`);
+                        this.selectOrganization(org);
+                    };
+                    container.appendChild(button);
+                });
+
+                console.log(`✅ Rendered ${organizations.length} organizations`);
+            }
+
+            async selectOrganization(org) {
+                console.log(`🎯 Organization selected: ${org.name}`);
+                this.currentOrg = org;
+                this.currentBuilding = null;
+                this.currentRoom = null;
+
+                // Обновляем breadcrumb
+                document.getElementById('breadcrumb').textContent =
+                    `${org.name} → выберите здание → помещение`;
+
+                // Загружаем здания
+                await this.loadBuildings(org.id);
+
+                // Очищаем помещения
+                document.getElementById('rooms-list').innerHTML = '<div class="empty-state">Выберите здание</div>';
+
+                // Очищаем датчики и устройства
+                document.getElementById('sensors-grid').innerHTML = '<div class="empty-state">Выберите помещение</div>';
+                document.getElementById('devices-grid').innerHTML = '';
+            }
+
+            async loadBuildings(organizationId) {
+                console.log(`🏛️ Loading buildings for org ${organizationId}...`);
+                try {
+                    const response = await fetch(`${this.API_BASE}/buildings?organization_id=${organizationId}`, {
+                        credentials: 'include'
+                    });
+
+                    const buildings = await response.json();
+                    console.log('📦 Buildings data:', buildings);
+                    this.renderBuildings(buildings);
+
+                } catch (error) {
+                    console.error('❌ Error loading buildings:', error);
+                    this.showError('buildings-list', 'Ошибка загрузки зданий');
+                }
+            }
+
+            renderBuildings(buildings) {
+                console.log('🎨 Rendering buildings:', buildings.length);
+                const container = document.getElementById('buildings-list');
+
+                if (buildings.length === 0) {
+                    container.innerHTML = '<div class="empty-state">Нет зданий</div>';
+                    return;
+                }
+
+                container.innerHTML = '';
+                buildings.forEach(building => {
+                    console.log(`  📍 ${building.name}`);
+                    const button = document.createElement('button');
+                    button.className = 'nav-item';
+                    button.textContent = building.name;
+                    button.onclick = () => {
+                        console.log(`Building selected: ${building.name}`);
+                        this.selectBuilding(building);
+                    };
+                    container.appendChild(button);
+                });
+            }
+
+            async selectBuilding(building) {
+                console.log(`🎯 Building selected: ${building.name}`);
+                this.currentBuilding = building;
+                this.currentRoom = null;
+
+                // Обновляем breadcrumb
+                document.getElementById('breadcrumb').textContent =
+                    `${this.currentOrg.name} → ${building.name} → выберите помещение`;
+
+                // Загружаем помещения
+                await this.loadRooms(building.id);
+
+                // Очищаем датчики и устройства
+                document.getElementById('sensors-grid').innerHTML = '<div class="empty-state">Выберите помещение</div>';
+                document.getElementById('devices-grid').innerHTML = '';
+            }
+
+            async loadRooms(buildingId) {
+                console.log(`🚪 Loading rooms for building ${buildingId}...`);
+                try {
+                    const response = await fetch(`${this.API_BASE}/rooms?building_id=${buildingId}`, {
+                        credentials: 'include'
+                    });
+
+                    const rooms = await response.json();
+                    console.log('📦 Rooms data:', rooms);
+                    this.renderRooms(rooms);
+
+                } catch (error) {
+                    console.error('❌ Error loading rooms:', error);
+                    this.showError('rooms-list', 'Ошибка загрузки помещений');
+                }
+            }
+
+            renderRooms(rooms) {
+                console.log('🎨 Rendering rooms:', rooms.length);
+                const container = document.getElementById('rooms-list');
+
+                if (rooms.length === 0) {
+                    container.innerHTML = '<div class="empty-state">Нет помещений</div>';
+                    return;
+                }
+
+                container.innerHTML = '';
+                rooms.forEach(room => {
+                    console.log(`  📍 ${room.name} (тип: ${room.room_type})`);
+                    const button = document.createElement('button');
+                    button.className = 'nav-item';
+                    button.textContent = room.name;
+                    button.onclick = () => {
+                        console.log(`Room selected: ${room.name}`);
+                        this.selectRoom(room);
+                    };
+                    container.appendChild(button);
+                });
+            }
+
+            async selectRoom(room) {
+                console.log(`🎯 Room selected: ${room.name}`);
+                this.currentRoom = room;
+
+                // Обновляем breadcrumb
+                document.getElementById('breadcrumb').textContent =
+                    `${this.currentOrg.name} → ${this.currentBuilding.name} → ${room.name}`;
+
+                // Загружаем данные помещения
+                await this.loadRoomData(room.id);
+            }
+
+            async loadRoomData(roomId) {
+                console.log(`📊 Loading data for room ${roomId}...`);
+                try {
+                    const [sensorsResponse, devicesResponse] = await Promise.all([
+                        fetch(`${this.API_BASE}/sensors?room_id=${roomId}`, { credentials: 'include' }),
+                        fetch(`${this.API_BASE}/devices`, { credentials: 'include' })
+                    ]);
+
+                    const sensors = await sensorsResponse.json();
+                    const devices = await devicesResponse.json();
+                    const roomDevices = devices.filter(device => device.room_id === parseInt(roomId));
+
+                    console.log(`📦 Sensors data:`, sensors);
+                    console.log(`📦 Room devices:`, roomDevices);
+
+                    this.renderRoomData(sensors, roomDevices);
+
+                } catch (error) {
+                    console.error('❌ Error loading room data:', error);
+                    this.showError('sensors-grid', 'Ошибка загрузки данных');
+                }
+            }
+
+            renderRoomData(sensors, devices) {
+                console.log(`🎨 Rendering ${sensors.length} sensors and ${devices.length} devices`);
+
+                // Рендерим датчики
+                const sensorsGrid = document.getElementById('sensors-grid');
+                if (sensors.length === 0) {
+                    sensorsGrid.innerHTML = '<div class="empty-state">В этом помещении нет датчиков</div>';
+                } else {
+                    sensorsGrid.innerHTML = '';
+                    sensors.forEach(sensor => {
+                        const card = this.createSensorCard(sensor);
+                        sensorsGrid.appendChild(card);
+                    });
+                }
+
+                // Рендерим устройства
+                const devicesGrid = document.getElementById('devices-grid');
+                if (devices.length === 0) {
+                    devicesGrid.innerHTML = '<div class="empty-state">В этом помещении нет умных устройств</div>';
+                } else {
+                    devicesGrid.innerHTML = '';
+                    devices.forEach(device => {
+                        const card = this.createDeviceCard(device);
+                        devicesGrid.appendChild(card);
+                    });
+                }
+
+                console.log('✅ Room data rendered');
+            }
+
+            createSensorCard(sensor) {
+                console.log(`🛠️ Creating sensor card: ${sensor.name}`);
+                const card = document.createElement('div');
+                const isActive = sensor.is_active !== false;
+
+                // Определяем статус на основе типа датчика и значения
+                const status = this.calculateSensorStatus(sensor);
+                const valueClass = !isActive ? 'off' :
+                                 status === 'critical' ? 'critical' :
+                                 status === 'warning' ? 'warning' : 'normal';
+
+                card.className = `sensor-card ${!isActive ? 'off' : status}`;
+
+                // Для water_leak показываем 0 вместо 0.0
+                let displayValue = sensor.current_value;
+                if (sensor.type === 'water_leak') {
+                    displayValue = sensor.current_value === 1 ? '1 (протечка)' : '0 (норма)';
+                } else {
+                    displayValue = sensor.current_value?.toFixed(1) || 'N/A';
+                }
+
+                const unit = this.getUnit(sensor.type);
+                const statusText = !isActive ? 'Отключен' : this.getStatusText(status);
+
+                card.innerHTML = `
+                    <div class="sensor-header">
+                        <div class="sensor-name">${sensor.name}</div>
+                        <div class="sensor-type">${this.getTypeName(sensor.type)}</div>
+                    </div>
+                    <div class="sensor-value ${valueClass}">
+                        ${isActive ? displayValue : 'ОТКЛ'}
+                        ${isActive && unit ? unit : ''}
+                    </div>
+                    <div class="sensor-status status-${!isActive ? 'off' : status}">
+                        ${statusText}
+                    </div>
+                    ${isActive ? `
+                        <div class="sensor-details">
+                            ${this.getNormalRangeText(sensor.type)}
+                        </div>
+                        <div class="sensor-details">
+                            ${this.getCriticalRangeText(sensor.type)}
+                        </div>
+                    ` : ''}
+                    ${this.currentUser?.role === 'admin' ? `
+                        <button class="btn ${!isActive ? 'btn-success' : 'btn-danger'}"
+                                onclick="window.dashboard.toggleSensor(${sensor.id}, ${!isActive})">
+                            ${!isActive ? 'Включить датчик' : 'Отключить датчик'}
+                        </button>
+                    ` : ''}
+                `;
+
+                return card;
+            }
+
+            // НОВЫЙ МЕТОД: Определение статуса датчика
+            calculateSensorStatus(sensor) {
+                if (sensor.is_active === false) return 'off';
+
+                const value = sensor.current_value;
+
+                switch(sensor.type) {
+                    case 'pressure':
+                        if (value === 0 || value >= 1.2) return 'critical';
+                        if (value >= 0.1 && value <= 1.1) return 'normal';
+                        if ((value > 0 && value < 0.1) || (value > 1.1 && value < 1.2)) return 'warning';
+                        return 'warning';
+                    case 'voltage':
+                        if (value < 205 || value > 235) return 'critical';
+                        if (value >= 210 && value <= 230) return 'normal';
+                        if ((value >= 205 && value < 210) || (value > 230 && value <= 235)) return 'warning';
+                        return 'warning';
+
+                    case 'temperature':
+                        if (value < 16 || value > 28) return 'critical';
+                        if (value >= 18 && value <= 26) return 'normal';
+                        if ((value >= 16 && value < 18) || (value > 26 && value <= 28)) return 'warning';
+                        return 'warning';
+
+                    case 'humidity':
+                        if (value < 35 || value > 65) return 'critical';
+                        if (value >= 40 && value <= 60) return 'normal';
+                        if ((value >= 35 && value < 40) || (value > 60 && value <= 65)) return 'warning';
+                        return 'warning';
+
+                    case 'smoke':
+                        if (value > 5) return 'critical';
+                        if (value >= 0 && value <= 2) return 'normal';
+                        if (value >= 3 && value <= 5) return 'warning';
+                        return 'warning';
+
+                    case 'water_leak':
+                        // Для water_leak: 0 = норма, 1 = критично
+                        if (value === 0) return 'normal';
+                        if (value === 1) return 'critical';
+                        return 'warning';
+
+                    default:
+                        // Для остальных типов используем старую логику
+                        if (value >= sensor.normal_min && value <= sensor.normal_max) return 'normal';
+                        if (value >= sensor.critical_min && value <= sensor.critical_max) return 'critical';
+                        return 'warning';
+                }
+            }
+
+            // НОВЫЙ МЕТОД: Текст нормального диапазона
+            getNormalRangeText(type) {
+                switch(type) {
+                    case 'pressure': return 'Норма: 0.1-1.1 атм';
+                    case 'voltage': return 'Норма: 210-230 В';
+                    case 'temperature': return 'Норма: 18-26 °C';
+                    case 'humidity': return 'Норма: 40-60 %';
+                    case 'smoke': return 'Норма: 0-5 %';
+                    case 'water_leak': return 'Норма: 0 (нет протечки)';
+                    default: return 'Норма: установить в настройках';
+                }
+            }
+            getWarningRangeText(type) {
+                switch(type) {
+                    case 'pressure': return 'Предупреждение: 0 атм или 1.2 атм';
+                    case 'voltage': return 'Предупреждение: 209 В или 231 В';
+                    case 'temperature': return 'Предупреждение: 17°C или 27°C';
+                    case 'humidity': return 'Предупреждение: 39% или 61%';
+                    case 'smoke': return 'Предупреждение: 6%';
+                    case 'water_leak': return 'Предупреждение: нет';
+                    default: return 'Предупреждение: установить в настройках';
+                }
+            }
+
+            // НОВЫЙ МЕТОД: Текст критического диапазона
+            getCriticalRangeText(type) {
+                switch(type) {
+                    case 'pressure': return 'Критично: 0 атм или >1.2 атм';
+                    case 'voltage': return 'Критично: <209 В или >231 В';
+                    case 'temperature': return 'Критично: <17°C или >27°C';
+                    case 'humidity': return 'Критично: <39% или >=61%';
+                    case 'smoke': return 'Критично: >6 %';
+                    case 'water_leak': return 'Критично: 1 (протечка)';
+                    default: return 'Критично: установить в настройках';
+                }
+            }
+
+            createDeviceCard(device) {
+                const card = document.createElement('div');
+                card.className = 'device-card';
+
+                const statusText = device.status === 'on' ? 'Включено' : 'Отключено';
+                const statusClass = device.status === 'on' ? 'normal' : 'off';
+                const toggleText = device.status === 'on' ? 'Отключить' : 'Включить';
+                const toggleClass = device.status === 'on' ? 'btn-danger' : 'btn-success';
+
+                card.innerHTML = `
+                    <div class="device-header">
+                        <div class="device-name">${device.name}</div>
+                        <div class="sensor-status status-${statusClass}">${statusText}</div>
+                    </div>
+                    <div class="sensor-details">
+                        Тип: ${device.type === 'socket' ? 'Розетка' : device.type}
+                    </div>
+                    <div class="sensor-details">
+                        Мощность: ${device.current_power} / ${device.max_power} Вт
+                    </div>
+                    ${device.auto_shutdown ?
+                        '<div class="sensor-details">⚡ Автоотключение: Да</div>' : ''}
+                    ${this.currentUser?.role === 'admin' ? `
+                        <button class="btn ${toggleClass}"
+                                onclick="window.dashboard.toggleDevice(${device.id}, '${device.status === 'on' ? 'off' : 'on'}')">
+                            ${toggleText}
+                        </button>
+                    ` : `
+                        <div class="sensor-details" style="color: #757575; font-style: italic;">
+                            Только для просмотра
+                        </div>
+                    `}
+                `;
+
+                return card;
+            }
+
+            async loadStats() {
+                console.log('📈 Loading statistics...');
+                try {
+                    const response = await fetch(`${this.API_BASE}/stats`, {
+                        credentials: 'include'
+                    });
+
+                    const stats = await response.json();
+                    console.log('📊 Stats data:', stats);
+                    this.renderStats(stats);
+
+                } catch (error) {
+                    console.error('❌ Error loading stats:', error);
+                }
+            }
+
+            renderStats(stats) {
+                console.log('🎨 Rendering statistics');
+                const container = document.getElementById('stats-grid');
+
+                if (!container) {
+                    console.error('❌ Container not found: stats-grid');
+                    return;
+                }
+
+                container.innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-label">Всего датчиков</div>
+                        <div class="stat-value">${stats.total_sensors || 0}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Нормальные</div>
+                        <div class="stat-value normal">${stats.normal_sensors || 0}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Предупреждения</div>
+                        <div class="stat-value warning">${stats.warning_sensors || 0}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Критические</div>
+                        <div class="stat-value critical">${stats.critical_sensors || 0}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Устройств</div>
+                        <div class="stat-value">${stats.total_devices || 0}</div>
+                        <div class="stat-label">(${stats.active_devices || 0} активных)</div>
+                    </div>
+                `;
+
+                console.log('✅ Statistics rendered');
+            }
+
+            setupAutoRefresh() {
+                console.log('⏰ Setting up auto-refresh...');
+                const checkbox = document.getElementById('auto-refresh');
+
+                if (!checkbox) {
+                    console.warn('⚠️ Auto-refresh checkbox not found');
+                    return;
+                }
+
+                const refreshData = () => {
+                    console.log('🔄 Auto-refreshing data...');
+                    if (this.currentRoom) {
+                        this.loadRoomData(this.currentRoom.id);
+                    }
+                    this.loadStats();
+                };
+
+                checkbox.addEventListener('change', (e) => {
+                    if (e.target.checked) {
+                        this.autoRefreshInterval = setInterval(refreshData, 10000);
+                        console.log('✅ Auto-refresh enabled (10s)');
+                    } else {
+                        clearInterval(this.autoRefreshInterval);
+                        this.autoRefreshInterval = null;
+                        console.log('⏸️ Auto-refresh disabled');
+                    }
+                });
+
+                if (checkbox.checked) {
+                    this.autoRefreshInterval = setInterval(refreshData, 10000);
+                    console.log('✅ Auto-refresh started');
+                }
+            }
+
+            getUnit(type) {
+                const units = {
+                    'temperature': '°C',
+                    'voltage': 'В',
+                    'humidity': '%',
+                    'smoke': '%',
+                    'water_leak': '',
+                    'pressure': 'атм'
+                };
+                return units[type] || '';
+            }
+
+            getTypeName(type) {
+                const names = {
+                    'temperature': 'Температура',
+                    'voltage': 'Напряжение',
+                    'humidity': 'Влажность',
+                    'smoke': 'Дым',
+                    'water_leak': 'Протечка',
+                    'pressure': 'Давление'
+                };
+                return names[type] || type;
+            }
+
+            getStatusText(status) {
+                const texts = {
+                    'normal': 'Норма',
+                    'warning': 'Предупреждение',
+                    'critical': 'Критично',
+                    'off': 'Отключен'
+                };
+                return texts[status] || status;
+            }
+
+            showError(containerId, message) {
+                console.error(`❌ Error in ${containerId}: ${message}`);
+                const container = document.getElementById(containerId);
+                if (container) {
+                    container.innerHTML = `<div style="color: #e74c3c; padding: 1rem; text-align: center;">${message}</div>`;
+                }
+            }
+
+            async toggleDevice(deviceId, newStatus) {
+                console.log(`🔌 Toggling device ${deviceId} to ${newStatus}`);
+                try {
+                    const response = await fetch(`${this.API_BASE}/devices/${deviceId}/toggle?status=${newStatus}`, {
+                        method: 'GET',
+                        credentials: 'include'
+                    });
+
+                    if (response.ok) {
+                        // Обновляем данные комнаты
+                        if (this.currentRoom) {
+                            await this.loadRoomData(this.currentRoom.id);
+                        }
+                    } else {
+                        const error = await response.json();
+                        alert(error.detail || 'Ошибка переключения устройства');
+                    }
+                } catch (error) {
+                    console.error('❌ Error toggling device:', error);
+                    alert('Ошибка переключения устройства');
+                }
+            }
+
+            async toggleSensor(sensorId, activate) {
+                if (this.currentUser.role !== 'admin') {
+                    alert('Только администратор может управлять датчиками');
+                    return;
+                }
+
+                console.log(`🎛️ Toggling sensor ${sensorId} to ${activate ? 'active' : 'inactive'}`);
+                try {
+                    const response = await fetch(`${this.API_BASE}/sensors/${sensorId}/toggle?activate=${activate}`, {
+                        method: 'GET',
+                        credentials: 'include'
+                    });
+
+                    if (response.ok) {
+                        // Обновляем данные комнаты
+                        if (this.currentRoom) {
+                            await this.loadRoomData(this.currentRoom.id);
+                        }
+                    } else {
+                        const error = await response.json();
+                        alert(error.detail || 'Ошибка переключения датчика');
+                    }
+                } catch (error) {
+                    console.error('❌ Error toggling sensor:', error);
+                    alert('Ошибка переключения датчика');
+                }
+            }
+
+            async turnOffEverything() {
+                if (!confirm('🔴 ВЫКЛЮЧИТЬ ВСЁ В ТЕКУЩЕЙ КОМНАТЕ?\n\nЭто отключит:\n• Все датчики в комнате\n• Все устройства в комнате')) {
+                    return;
+                }
+
+                console.log('🔴 Turning off everything in current room...');
+
+                if (!this.currentRoom) {
+                    alert('Сначала выберите помещение!');
+                    return;
+                }
+
+                try {
+                    // 1. Отключаем датчики в текущей комнате
+                    const sensorsResponse = await fetch(`${this.API_BASE}/sensors?room_id=${this.currentRoom.id}`, {
+                        credentials: 'include'
+                    });
+                    const sensors = await sensorsResponse.json();
+
+                    let sensorsOff = 0;
+                    for (const sensor of sensors) {
+                        if (sensor.is_active !== false) {
+                            await fetch(`${this.API_BASE}/sensors/${sensor.id}/toggle?activate=false`, {
+                                method: 'GET',
+                                credentials: 'include'
+                            });
+                            sensorsOff++;
+                        }
+                    }
+
+                    // 2. Отключаем устройства в текущей комнате
+                    const devicesResponse = await fetch(`${this.API_BASE}/devices`, {
+                        credentials: 'include'
+                    });
+                    const allDevices = await devicesResponse.json();
+                    const roomDevices = allDevices.filter(device => device.room_id === parseInt(this.currentRoom.id));
+
+                    let devicesOff = 0;
+                    for (const device of roomDevices) {
+                        if (device.status === 'on') {
+                            await fetch(`${this.API_BASE}/devices/${device.id}/toggle?status=off`, {
+                                method: 'GET',
+                                credentials: 'include'
+                            });
+                            devicesOff++;
+                        }
+                    }
+
+                    alert(`✅ В комнате "${this.currentRoom.name}" отключено:\n• Датчиков: ${sensorsOff}\n• Устройств: ${devicesOff}`);
+
+                    // 3. Обновляем данные
+                    await this.loadRoomData(this.currentRoom.id);
+                    await this.loadStats();
+
+                } catch (error) {
+                    console.error('❌ Error turning off everything:', error);
+                    alert('Ошибка при отключении. Проверьте консоль для подробностей.');
+                }
+            }
+
+            async turnOnEverything() {
+                if (!confirm('🟢 ВКЛЮЧИТЬ ВСЁ В ТЕКУЩЕЙ КОМНАТЕ?\n\nЭто включит:\n• Все датчики в комнате\n• Все устройства в комнате')) {
+                    return;
+                }
+
+                console.log('🟢 Turning on everything in current room...');
+
+                if (!this.currentRoom) {
+                    alert('Сначала выберите помещение!');
+                    return;
+                }
+
+                try {
+                    // 1. Включаем датчики в текущей комнате
+                    const sensorsResponse = await fetch(`${this.API_BASE}/sensors?room_id=${this.currentRoom.id}`, {
+                        credentials: 'include'
+                    });
+                    const sensors = await sensorsResponse.json();
+
+                    let sensorsOn = 0;
+                    for (const sensor of sensors) {
+                        if (sensor.is_active === false) {
+                            await fetch(`${this.API_BASE}/sensors/${sensor.id}/toggle?activate=true`, {
+                                method: 'GET',
+                                credentials: 'include'
+                            });
+                            sensorsOn++;
+                        }
+                    }
+
+                    // 2. Включаем устройства в текущей комнате
+                    const devicesResponse = await fetch(`${this.API_BASE}/devices`, {
+                        credentials: 'include'
+                    });
+                    const allDevices = await devicesResponse.json();
+                    const roomDevices = allDevices.filter(device => device.room_id === parseInt(this.currentRoom.id));
+
+                    let devicesOn = 0;
+                    for (const device of roomDevices) {
+                        if (device.status === 'off') {
+                            await fetch(`${this.API_BASE}/devices/${device.id}/toggle?status=on`, {
+                                method: 'GET',
+                                credentials: 'include'
+                            });
+                            devicesOn++;
+                        }
+                    }
+
+                    alert(`✅ В комнате "${this.currentRoom.name}" включено:\n• Датчиков: ${sensorsOn}\n• Устройств: ${devicesOn}`);
+
+                    // 3. Обновляем данные
+                    await this.loadRoomData(this.currentRoom.id);
+                    await this.loadStats();
+
+                } catch (error) {
+                    console.error('❌ Error turning on everything:', error);
+                    alert('Ошибка при включении. Проверьте консоль для подробностей.');
+                }
+            }
+        }
+
+        // Создаем экземпляр дашборда и делаем его глобальным
+        window.dashboard = new SecurityDashboard();
+    </script>
+</body>
+</html>

@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход в систему безопасности</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .login-container {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .logo h1 {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+        .logo p {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        .btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn:hover {
+            background: #2980b9;
+        }
+        .btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+        .error-message {
+            background: #ffeaea;
+            color: #e74c3c;
+            padding: 0.75rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            display: none;
+            font-size: 0.9rem;
+            border-left: 4px solid #e74c3c;
+        }
+        .error-message.show {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+        .success-message {
+            background: #d5f4e6;
+            color: #27ae60;
+            padding: 0.75rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            display: none;
+            font-size: 0.9rem;
+            border-left: 4px solid #27ae60;
+        }
+        .success-message.show {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+        .user-credentials {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+        .user-credentials h3 {
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+        .credential {
+            margin: 0.25rem 0;
+            color: #7f8c8d;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .credential strong {
+            color: #2c3e50;
+            min-width: 100px;
+        }
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #ffffff;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .server-status {
+            margin-top: 1rem;
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            text-align: center;
+            display: none;
+        }
+        .server-status.online {
+            background: #d5f4e6;
+            color: #27ae60;
+            display: block;
+        }
+        .server-status.offline {
+            background: #ffeaea;
+            color: #e74c3c;
+            display: block;
+        }
+        .server-status.checking {
+            background: #fef5e7;
+            color: #f39c12;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <h1>🔒 Система безопасности</h1>
+            <p>Мониторинг и управление датчиками</p>
+        </div>
+
+        <div class="error-message" id="error-message"></div>
+        <div class="success-message" id="success-message"></div>
+        <div class="server-status" id="server-status">Проверка сервера...</div>
+
+        <form id="login-form">
+            <div class="form-group">
+                <label for="username">Имя пользователя</label>
+                <input type="text" id="username" name="username" required
+                       placeholder="Введите логин" autocomplete="username"
+                       value="admin">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Пароль</label>
+                <input type="password" id="password" name="password" required
+                       placeholder="Введите пароль" autocomplete="current-password"
+                       value="admin123">
+            </div>
+
+            <button type="submit" class="btn" id="login-btn">
+                <span id="btn-text">Войти в систему</span>
+                <div class="spinner" id="spinner" style="display: none;"></div>
+            </button>
+        </form>
+
+        <div class="user-credentials">
+            <h3>Тестовые учетные записи:</h3>
+            <div class="credential">
+                <span>👑</span>
+                <strong>Администратор:</strong>
+                <span>admin / admin123</span>
+            </div>
+            <div class="credential">
+                <span>👨‍🔧</span>
+                <strong>Электрик:</strong>
+                <span>electric / electric123</span>
+            </div>
+            <div class="credential">
+                <span>👩‍🚒</span>
+                <strong>Инженер безопасности:</strong>
+                <span>security / security123</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Элементы DOM
+        const loginForm = document.getElementById('login-form');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const loginBtn = document.getElementById('login-btn');
+        const btnText = document.getElementById('btn-text');
+        const spinner = document.getElementById('spinner');
+        const errorEl = document.getElementById('error-message');
+        const successEl = document.getElementById('success-message');
+        const serverStatus = document.getElementById('server-status');
+
+        // Константы
+        const API_BASE = 'http://localhost:8000';
+        const LOGIN_URL = `${API_BASE}/api/login`;
+        const LOGIN_SIMPLE_URL = `${API_BASE}/api/login-simple`;
+        const ME_URL = `${API_BASE}/api/me`;
+        const HEALTH_URL = `${API_BASE}/api/health`;
+
+        // Проверка сервера при загрузке
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('Проверка сервера...');
+            serverStatus.textContent = 'Проверка подключения к серверу...';
+            serverStatus.className = 'server-status checking';
+
+            try {
+                // Проверяем здоровье сервера
+                const response = await fetch(HEALTH_URL, {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                if (response.ok) {
+                    serverStatus.textContent = '✅ Сервер работает';
+                    serverStatus.className = 'server-status online';
+
+                    // Проверяем, авторизован ли пользователь
+                    await checkAuth();
+                } else {
+                    serverStatus.textContent = '⚠️ Сервер не отвечает';
+                    serverStatus.className = 'server-status offline';
+                }
+            } catch (error) {
+                console.error('Ошибка подключения к серверу:', error);
+                serverStatus.textContent = '❌ Не могу подключиться к серверу. Запустите сервер: python main.py';
+                serverStatus.className = 'server-status offline';
+            }
+
+            // Фокус на поле ввода
+            usernameInput.focus();
+            usernameInput.select();
+        });
+
+        // Проверка авторизации
+        async function checkAuth() {
+            try {
+                const response = await fetch(ME_URL, {
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    const userData = await response.json();
+                    console.log('Пользователь уже авторизован:', userData.username);
+                    showSuccess(`Вы уже авторизованы как ${userData.full_name}. Перенаправление...`);
+
+                    // Перенаправляем через 1 секунду
+                    setTimeout(() => {
+                        window.location.href = '/dashboard.html';
+                    }, 1000);
+                }
+            } catch (error) {
+                // Не авторизован - это нормально
+                console.log('Пользователь не авторизован');
+            }
+        }
+
+        // Обработка отправки формы
+        loginForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value;
+
+            // Скрываем предыдущие сообщения
+            hideMessages();
+
+            // Валидация
+            if (!username || !password) {
+                showError('Заполните все поля');
+                return;
+            }
+
+            // Показываем загрузку
+            setLoading(true);
+
+            try {
+                // Пробуем оба метода авторизации
+                let loginSuccessful = false;
+
+                // Метод 1: Simple login (если есть endpoint)
+                try {
+                    console.log('Пробую метод 1: /api/login-simple');
+                    const formData = new FormData();
+                    formData.append('username', username);
+                    formData.append('password', password);
+
+                    const response = await fetch(LOGIN_SIMPLE_URL, {
+                        method: 'POST',
+                        body: formData,
+                        credentials: 'include'
+                    });
+
+                    console.log('Ответ от /api/login-simple:', response.status);
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        console.log('Успешный вход (метод 1):', data);
+                        loginSuccessful = true;
+                    }
+                } catch (error) {
+                    console.log('Метод 1 не сработал:', error.message);
+                }
+
+                // Метод 2: Basic Auth
+                if (!loginSuccessful) {
+                    try {
+                        console.log('Пробую метод 2: Basic Auth');
+                        const authHeader = 'Basic ' + btoa(username + ':' + password);
+
+                        const response = await fetch(LOGIN_URL, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': authHeader
+                            },
+                            credentials: 'include'
+                        });
+
+                        console.log('Ответ от /api/login:', response.status);
+
+                        if (response.ok) {
+                            const data = await response.json();
+                            console.log('Успешный вход (метод 2):', data);
+                            loginSuccessful = true;
+                        } else {
+                            const errorText = await response.text();
+                            console.log('Ошибка входа:', errorText);
+
+                            try {
+                                const errorData = JSON.parse(errorText);
+                                throw new Error(errorData.detail || 'Ошибка входа');
+                            } catch {
+                                throw new Error(`Ошибка ${response.status}: ${response.statusText}`);
+                            }
+                        }
+                    } catch (error) {
+                        console.log('Метод 2 не сработал:', error.message);
+                        throw error;
+                    }
+                }
+
+                // Метод 3: Попробуем напрямую через GET с параметрами (для отладки)
+                if (!loginSuccessful) {
+                    try {
+                        console.log('Пробую метод 3: GET с параметрами');
+                        const response = await fetch(`${API_BASE}/test-login?username=${username}&password=${password}`, {
+                            credentials: 'include'
+                        });
+
+                        if (response.ok) {
+                            const data = await response.json();
+                            console.log('Успешный вход (метод 3):', data);
+                            loginSuccessful = true;
+                        }
+                    } catch (error) {
+                        console.log('Метод 3 не сработал:', error.message);
+                    }
+                }
+
+                if (loginSuccessful) {
+                    showSuccess('Успешный вход! Перенаправление на дашборд...');
+
+                    // Проверяем, что сессия установлена
+                    await new Promise(resolve => setTimeout(resolve, 500));
+
+                    // Перенаправляем
+                    window.location.href = '/dashboard.html';
+                } else {
+                    showError('Не удалось войти. Проверьте логин и пароль.');
+                }
+
+            } catch (error) {
+                console.error('Ошибка входа:', error);
+
+                if (error.message.includes('fetch') || error.message.includes('Network')) {
+                    showError('Сервер не отвечает. Убедитесь, что сервер запущен: python main.py');
+                } else {
+                    showError(error.message || 'Ошибка входа. Проверьте логин и пароль.');
+                }
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        // Вспомогательные функции
+        function setLoading(isLoading) {
+            if (isLoading) {
+                loginBtn.disabled = true;
+                btnText.textContent = 'Вход...';
+                spinner.style.display = 'block';
+            } else {
+                loginBtn.disabled = false;
+                btnText.textContent = 'Войти в систему';
+                spinner.style.display = 'none';
+            }
+        }
+
+        function showError(message) {
+            errorEl.textContent = message;
+            errorEl.classList.add('show');
+
+            // Автоскрытие через 5 секунд
+            setTimeout(() => {
+                errorEl.classList.remove('show');
+            }, 5000);
+        }
+
+        function showSuccess(message) {
+            successEl.textContent = message;
+            successEl.classList.add('show');
+
+            // Автоскрытие через 3 секунды
+            setTimeout(() => {
+                successEl.classList.remove('show');
+            }, 3000);
+        }
+
+        function hideMessages() {
+            errorEl.classList.remove('show');
+            successEl.classList.remove('show');
+        }
+
+        // Быстрый вход для тестирования
+        function quickLogin(username, password) {
+            usernameInput.value = username;
+            passwordInput.value = password;
+            loginForm.requestSubmit();
+        }
+
+        // Тестовые кнопки (для отладки, можно удалить)
+        console.log('Для быстрого входа используйте в консоли:');
+        console.log('quickLogin("admin", "admin123")');
+        console.log('quickLogin("electric", "electric123")');
+        console.log('quickLogin("security", "security123")');
+
+        // Глобальная функция для тестирования
+        window.quickLogin = quickLogin;
+
+        // Обработка клавиш
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const active = document.activeElement;
+                if (active === passwordInput) {
+                    loginForm.requestSubmit();
+                }
+            }
+
+            // Alt+1, Alt+2, Alt+3 для быстрого входа (для тестирования)
+            if (e.altKey) {
+                if (e.key === '1') quickLogin('admin', 'admin123');
+                if (e.key === '2') quickLogin('electric', 'electric123');
+                if (e.key === '3') quickLogin('security', 'security123');
+            }
+        });
+    </script>
+</body>
+</html>
